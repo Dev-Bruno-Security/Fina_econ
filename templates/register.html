@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Registro | FinControl{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <h1>Criar conta</h1>
+    <p>Cada usuário possui um banco de dados SQLite próprio.</p>
+
+    <form method="POST" class="form-grid">
+        <label>Nome
+            <input type="text" name="nome" maxlength="80" required>
+        </label>
+        <label>E-mail
+            <input type="email" name="email" required>
+        </label>
+        <label>Senha
+            <input type="password" name="senha" minlength="6" required>
+        </label>
+        <label>Confirmar senha
+            <input type="password" name="confirmar_senha" minlength="6" required>
+        </label>
+        <button type="submit">Criar conta</button>
+    </form>
+
+    <p class="auth-foot">Já possui conta? <a href="{{ url_for('login') }}">Entrar</a>.</p>
+</section>
+{% endblock %}

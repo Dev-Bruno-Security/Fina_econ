@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Entrar | FinControl{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <h1>Bem-vindo ao FinControl</h1>
+    <p>Organize receitas e despesas da sua casa com clareza.</p>
+
+    <form method="POST" class="form-grid">
+        <label>E-mail
+            <input type="email" name="email" required>
+        </label>
+        <label>Senha
+            <input type="password" name="senha" required>
+        </label>
+        <button type="submit">Entrar</button>
+    </form>
+
+    <p class="auth-foot">Não possui conta? <a href="{{ url_for('register') }}">Crie agora</a>.</p>
+</section>
+{% endblock %}

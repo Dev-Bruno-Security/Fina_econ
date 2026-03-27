@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | FinControl{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-head">
+        <h1>Painel Financeiro</h1>
+        <form method="GET" class="inline-form">
+            <label>Mês de referência
+                <input type="month" name="mes" value="{{ mes }}">
+            </label>
+            <button type="submit">Atualizar</button>
+        </form>
+    </div>
+
+    <div class="kpi-grid">
+        <article class="kpi receita">
+            <h2>Receitas</h2>
+            <p>{{ receitas|moeda }}</p>
+        </article>
+        <article class="kpi despesa">
+            <h2>Despesas</h2>
+            <p>{{ despesas|moeda }}</p>
+        </article>
+        <article class="kpi saldo {% if saldo < 0 %}negativo{% endif %}">
+            <h2>Saldo</h2>
+            <p>{{ saldo|moeda }}</p>
+        </article>
+    </div>
+</section>
+
+<section class="chart-grid">
+    <article class="panel">
+        <h2>Evolução mensal</h2>
+        <canvas id="lineChart" height="120"></canvas>
+    </article>
+    <article class="panel">
+        <h2>Despesas por categoria ({{ mes }})</h2>
+        <canvas id="pieChart" height="120"></canvas>
+    </article>
+</section>
+
+<section class="panel">
+    <h2>Últimas transações</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Descrição</th>
+                    <th>Categoria</th>
+                    <th>Tipo</th>
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in recentes %}
+                <tr>
+                    <td>{{ t.data }}</td>
+                    <td>{{ t.descricao }}</td>
+                    <td><span class="badge" style="--badge-color: {{ t.cor or '#808080' }}">{{ t.categoria_nome or 'Sem categoria' }}</span></td>
+                    <td>{{ t.tipo }}</td>
+                    <td class="{{ 'txt-receita' if t.tipo == 'RECEITA' else 'txt-despesa' }}">{{ t.valor|moeda }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">Nenhuma transação cadastrada.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script id="pie-data" type="application/json">{{ por_categoria | tojson }}</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

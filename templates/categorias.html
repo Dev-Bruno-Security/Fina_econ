@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Categorias | FinControl{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h1>Categorias</h1>
+    <form method="POST" class="form-row">
+        <input type="text" name="nome" placeholder="Nome da categoria" required>
+        <select name="tipo" required>
+            <option value="RECEITA">RECEITA</option>
+            <option value="DESPESA">DESPESA</option>
+        </select>
+        <input type="color" name="cor" value="#808080">
+        <input type="number" name="ordem" value="0" min="0">
+        <button type="submit">Adicionar</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Tipo</th>
+                    <th>Cor</th>
+                    <th>Ordem</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in categorias %}
+                <tr>
+                    <td>{{ c.id }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('editar_categoria', categoria_id=c.id) }}" class="inline-edit">
+                            <input type="text" name="nome" value="{{ c.nome }}" required>
+                    </td>
+                    <td>
+                            <select name="tipo" required>
+                                <option value="RECEITA" {% if c.tipo == 'RECEITA' %}selected{% endif %}>RECEITA</option>
+                                <option value="DESPESA" {% if c.tipo == 'DESPESA' %}selected{% endif %}>DESPESA</option>
+                            </select>
+                    </td>
+                    <td>
+                            <input type="color" name="cor" value="{{ c.cor }}">
+                    </td>
+                    <td>
+                            <input type="number" name="ordem" value="{{ c.ordem }}" min="0">
+                    </td>
+                    <td class="action-row">
+                            <button type="submit">Salvar</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('excluir_categoria', categoria_id=c.id) }}" onsubmit="return confirm('Excluir categoria?');">
+                            <button type="submit" class="danger">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">Nenhuma categoria encontrada.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Transações | FinControl{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h1>Nova transação</h1>
+    <form method="POST" class="form-grid form-transacao">
+        <label>Descrição
+            <input type="text" name="descricao" maxlength="140" required>
+        </label>
+        <label>Valor
+            <input type="text" name="valor" placeholder="0,00" required>
+        </label>
+        <label>Tipo
+            <select name="tipo" required>
+                <option value="RECEITA">RECEITA</option>
+                <option value="DESPESA">DESPESA</option>
+            </select>
+        </label>
+        <label>Data
+            <input type="date" name="data" required>
+        </label>
+        <label>Categoria
+            <select name="categoria_id">
+                <option value="">Sem categoria</option>
+                {% for c in categorias %}
+                <option value="{{ c.id }}">{{ c.nome }} ({{ c.tipo }})</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Observação
+            <input type="text" name="observacao" maxlength="255">
+        </label>
+        <label class="check-field">
+            <input type="checkbox" name="is_fixa">
+            Transação fixa
+        </label>
+        <button type="submit">Registrar</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>Transações do mês</h2>
+        <form method="GET" class="inline-form">
+            <label>Mês
+                <input type="month" name="mes" value="{{ mes }}">
+            </label>
+            <label>Tipo
+                <select name="tipo">
+                    <option value="" {% if not tipo_filter %}selected{% endif %}>Todos</option>
+                    <option value="RECEITA" {% if tipo_filter == 'RECEITA' %}selected{% endif %}>RECEITA</option>
+                    <option value="DESPESA" {% if tipo_filter == 'DESPESA' %}selected{% endif %}>DESPESA</option>
+                </select>
+            </label>
+            <button type="submit">Filtrar</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Descrição</th>
+                    <th>Categoria</th>
+                    <th>Tipo</th>
+                    <th>Fixa</th>
+                    <th>Valor</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transacoes %}
+                <tr>
+                    <td>{{ t.data }}</td>
+                    <td>{{ t.descricao }}</td>
+                    <td><span class="badge" style="--badge-color: {{ t.cor or '#808080' }}">{{ t.categoria_nome or 'Sem categoria' }}</span></td>
+                    <td>{{ t.tipo }}</td>
+                    <td>{{ 'Sim' if t.is_fixa else 'Não' }}</td>
+                    <td class="{{ 'txt-receita' if t.tipo == 'RECEITA' else 'txt-despesa' }}">{{ t.valor|moeda }}</td>
+                    <td class="action-row">
+                        <details>
+                            <summary>Editar</summary>
+                            <form method="POST" action="{{ url_for('editar_transacao', transacao_id=t.id) }}" class="inline-edit stack">
+                                <input type="text" name="descricao" value="{{ t.descricao }}" required>
+                                <input type="text" name="valor" value="{{ '{:.2f}'.format(t.valor)|replace('.', ',') }}" required>
+                                <select name="tipo" required>
+                                    <option value="RECEITA" {% if t.tipo == 'RECEITA' %}selected{% endif %}>RECEITA</option>
+                                    <option value="DESPESA" {% if t.tipo == 'DESPESA' %}selected{% endif %}>DESPESA</option>
+                                </select>
+                                <input type="date" name="data" value="{{ t.data }}" required>
+                                <select name="categoria_id">
+                                    <option value="">Sem categoria</option>
+                                    {% for c in categorias %}
+                                    <option value="{{ c.id }}" {% if c.id == t.categoria_id %}selected{% endif %}>{{ c.nome }} ({{ c.tipo }})</option>
+                                    {% endfor %}
+                                </select>
+                                <input type="text" name="observacao" value="{{ t.observacao or '' }}" placeholder="Observação">
+                                <label class="check-field">
+                                    <input type="checkbox" name="is_fixa" {% if t.is_fixa %}checked{% endif %}>
+                                    Transação fixa
+                                </label>
+                                <button type="submit">Salvar</button>
+                            </form>
+                        </details>
+                        <form method="POST" action="{{ url_for('excluir_transacao', transacao_id=t.id) }}" onsubmit="return confirm('Arquivar transação?');">
+                            <button type="submit" class="danger">Arquivar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">Sem transações para o filtro atual.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
